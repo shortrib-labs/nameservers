@@ -27,16 +27,25 @@ underback:
   - type: A
     ttl: 60
     value: 10.18.0.209
+  - type: AAAA
+    ttl: 60
+    value: 2600:4040:5c41:94b0:7683:c2ff:fe10:ab41
 
 washback:
   - type: A
     ttl: 60
     value: 10.18.0.207
+  - type: AAAA
+    ttl: 60
+    value: 2600:4040:5c41:94b8:5054:ff:fe16:fefe
 
 manifold:
   - type: A
     ttl: 60
     value: 10.18.0.206
+  - type: AAAA
+    ttl: 60
+    value: 2600:4040:5c41:94b0:d601:c3ff:fefa:26ba
 
 switch:
   - type: CNAME
@@ -63,42 +72,66 @@ cooper:
   - type: A
     ttl: 60
     value: 10.18.1.252
+  - type: AAAA
+    ttl: 60
+    value: 2600:4040:5c41:94b1:5054:ff:fe12:1fc
 
 maltman:
   - type: A
     ttl: 60
     value: 10.18.1.253
+  - type: AAAA
+    ttl: 60
+    value: 2600:4040:5c41:94b1:5054:ff:fe12:1fd
 
 stillman:
   - type: A
     ttl: 60
     value: 10.18.1.254
+  - type: AAAA
+    ttl: 60
+    value: 2600:4040:5c41:94b1:5054:ff:fe12:1fe
 
 # hosts
 malt:
   - type: A
     ttl: 60
     value: 10.18.1.100
+  - type: AAAA
+    ttl: 60
+    value: 2600:4040:5c41:94b1:dea6:32ff:fef9:30c
 
 shine:
   - type: A
     ttl: 60
     value: 10.18.1.120
+  - type: AAAA
+    ttl: 60
+    value: 2600:4040:5c41:94b1:12dd:b1ff:fe99:35c2
 
 scotch:
   - type: A
     ttl: 60
     value: 10.18.1.110
+  - type: AAAA
+    ttl: 60
+    value: 2600:4040:5c41:94b1:1e69:7aff:fe08:c0e2
 
 bourbon:
   - type: A
     ttl: 60
     value: 10.18.1.210
+  - type: AAAA
+    ttl: 60
+    value: 2600:4040:5c41:94b1:ec4:7aff:fe93:a390
 
 rye:
   - type: A
     ttl: 60
     value: 10.18.1.220
+  - type: AAAA
+    ttl: 60
+    value: 2600:4040:5c41:94b1:ae1f:6bff:fe7b:30e4
 
 # nutanix hypervisors
 hypervisor.scotch:
@@ -161,6 +194,22 @@ certificates:
   - type: A
     ttl: 60
     value: 10.18.1.50
+  - type: AAAA
+    ttl: 60
+    value: 2600:4040:5c41:94b1:da3a:ddff:fe88:6c53
+
+ledger:
+  - type: A
+    ttl: 60
+    value: 10.18.1.250
+  - type: AAAA
+    ttl: 60
+    value: 2600:4040:5c41:94b1:5054:ff:fe12:1fa
+
+jumpbox:
+  - type: AAAA
+    ttl: 60
+    value: 2600:4040:5c41:94b1:250:56ff:fe10:2073
 
 prism:
   - type: A
@@ -188,57 +237,115 @@ mash:
   - type: A
     ttl: 60
     value: 10.25.0.30
+  - type: AAAA
+    ttl: 60
+    value: 2600:4040:5c41:94b6:5054:ff:fe19:1e
+
+vodka:
+  - type: AAAA
+    ttl: 60
+    value: 2600:4040:5c41:94b6:250:56ff:febf:5b6c
+
+# Helios lab
+tequila:
+  - type: A
+    ttl: 60
+    value: 10.104.1.31
 
 # k0s clusters and nodes
+capybara:
+  - type: A
+    ttl: 60
+    value: 10.24.0.10
+  # - type: AAAA
+  #   ttl: 60
+  #   value: 2600:4040:5c41:94b4:5054:ff:fe18:10a
+
 opossum:
   - type: A
     ttl: 60
     value: 10.24.1.10
+  # - type: AAAA
+  #   ttl: 60
+  #   value: 2600:4040:5c41:94b4:5054:ff:fe18:10a
 
 muskrat:
   - type: A
     ttl: 60
-    value: 10.24.2.10
+    value: 10.24.255.2
+  # - type: AAAA
+  #   ttl: 60
+  #   value: 2600:4040:5c41:94b4:5054:ff:fe18:20a
 
 ferret:
   - type: A
     ttl: 60
-    value: 10.24.3.10
+    value: 10.24.255.3
+  # - type: AAAA
+  #   ttl: 60
+  #   value: 2600:4040:5c41:94b4:5054:ff:fe18:30a
 
 nutria:
   - type: A
     ttl: 60
-    value: 10.24.4.10
+    value: 10.24.255.4
+  # - type: AAAA
+  #   ttl: 60
+  #   value: 2600:4040:5c41:94b4:5054:ff:fe18:40a
 
 skunk:
   - type: A
     ttl: 60
-    value: 10.24.5.10
+    value: 10.24.255.5
+  # - type: AAAA
+  #   ttl: 60
+  #   value: 2600:4040:5c41:94b4:5054:ff:fe18:50a
 
 raccoon:
   - type: A
     ttl: 60
-    value: 10.24.6.10
+    value: 10.24.255.6
+  # - type: AAAA
+  #   ttl: 60
+  #   value: 2600:4040:5c41:94b4:5054:ff:fe18:60a
 
 squirrel:
   - type: A
     ttl: 60
     value: 10.24.7.10
+  - type: AAAA
+    ttl: 60
+    value: 2600:4040:5c41:94b4:5054:ff:fe18:70a
 
 marten:
   - type: A
     ttl: 60
-    value: 10.24.8.10
+    value: 10.24.255.8
 
 vole:
   - type: A
     ttl: 60
-    value: 10.24.9.10
+    value: 10.24.255.9
+  # - type: AAAA
+  #   ttl: 60
+  #   value: 2600:4040:5c41:94b4:5054:ff:fe18:90a
 
 marmot:
   - type: A
     ttl: 60
     value: 10.24.10.10
+  - type: AAAA
+    ttl: 60
+    value: 2600:4040:5c41:94b4:5054:ff:fe18:a0a
+
+gerbil:
+  - type: A
+    ttl: 60
+    value: 10.24.11.10
+  # - type: AAAA
+  #   ttl: 60
+  #   value: 2600:4040:5c41:94b4:5054:ff:fe18:b0a
+
 
 # OpenBao on capybara holding the Transit key opossum's OpenBao auto-unseals
 # with, served by capybara's traefik (MetalLB address on the workload network)
@@ -252,13 +359,27 @@ armadillo:
   - type: A
     ttl: 60
     value: 10.21.1.10
+  # - type: AAAA
+  #   ttl: 60
+  #   value: 2600:4040:5c41:94b7:5054:ff:fe15:10a
 
 chinchilla:
   - type: A
     ttl: 60
     value: 10.21.2.10
+  # - type: AAAA
+  #   ttl: 60
+  #   value: 2600:4040:5c41:94b7:5054:ff:fe15:20a
 
 hamster:
   - type: A
     ttl: 60
     value: 10.21.3.10
+  # - type: AAAA
+  #   ttl: 60
+  #   value: 2600:4040:5c41:94b7:5054:ff:fe15:30a
+
+watchback:
+  - type: AAAA
+    ttl: 60
+    value: 2600:4040:5c41:94b0:6ad7:9aff:fe4b:4911

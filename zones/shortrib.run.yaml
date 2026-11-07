@@ -40,11 +40,17 @@ shortrib-labs-e1:
   - type: A
     ttl: 60
     value: 10.105.0.50
+  - type: AAAA
+    ttl: 60
+    value: 2600:4040:5c41:94b5:da3a:ddff:fe88:6c53
 
 shortrib-labs-r5:
   - type: A
     ttl: 60
     value: 10.105.0.51
+  - type: AAAA
+    ttl: 60
+    value: 2600:4040:5c41:94b5::51
 
 acme:
   - type: CNAME
@@ -56,6 +62,14 @@ certificates:
     ttl: 60
     value: shortrib-labs-e1.shortrib.run.
 
+ledger:
+  - type: A
+    ttl: 60
+    value: 10.105.0.250
+  - type: AAAA
+    ttl: 60
+    value: 2600:4040:5c41:94b5::250
+
 rsa:
   - type: CNAME
     ttl: 60
@@ -65,15 +79,51 @@ cooper:
   - type: A
     ttl: 60
     value: 10.105.0.252
+  - type: AAAA
+    ttl: 60
+    value: 2600:4040:5c41:94b5:5054:ff:fe69:fc
+
+exciseman:
+  - type: AAAA
+    ttl: 60
+    value: 2600:4040:5c41:94b5:5054:ff:fe69:2
 
 maltman:
   - type: A
     ttl: 60
     value: 10.105.0.253
+  - type: AAAA
+    ttl: 60
+    value: 2600:4040:5c41:94b5:5054:ff:fe69:fd
+
+auth.maltman:
+  - type: AAAA
+    ttl: 60
+    value: 2600:4040:5c41:94b5:5054:ff:fe69:3
 
 stillman:
   - type: A
     ttl: 60
     value: 10.105.0.254
+  - type: AAAA
+    ttl: 60
+    value: 2600:4040:5c41:94b5:5054:ff:fe69:fe
 
+auth.stillman:
+  - type: AAAA
+    ttl: 60
+    value: 2600:4040:5c41:94b5:5054:ff:fe69:4
 
+rickhouse:
+  - type: CNAME
+    ttl: 60
+    value: NTNX-rickhouse-1.shortrib.run.
+
+NTNX-rickhouse-1:
+  - type: A
+    ttl: 60
+    values: 
+      - 10.105.10.10
+  - type: AAAA
+    ttl: 60
+    value: 2600:4040:5c41:94b5:5054::10:10

@@ -9,6 +9,11 @@
       - maltman.shortrib.run.
       - stillman.shortrib.run.
 
+local:
+  - type: A
+    ttl: 3600
+    value: 127.0.0.1
+
 # platform
 registry:
   - type: A
