@@ -240,6 +240,13 @@ marmot:
     ttl: 60
     value: 10.24.10.10
 
+# OpenBao on capybara holding the Transit key opossum's OpenBao auto-unseals
+# with, served by capybara's traefik (MetalLB address on the workload network)
+unsealer:
+  - type: A
+    ttl: 60
+    value: 10.23.0.2
+
 # airgap k0s clusters and nodes
 armadillo:
   - type: A
