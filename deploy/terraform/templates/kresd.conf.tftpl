@@ -1,44 +1,81 @@
--- Knot Resolver Configuration
--- vim:syntax=lua:set ts=4 sw=4:
--- Refer to manual: https://knot-resolver.readthedocs.org/en/stable/
+# Knot Resolver 6.x configuration
+# Schema: https://www.knot-resolver.cz/documentation/latest/_static/config.schema.json
 
-log_level('info')
+logging:
+  level: info
+  target: syslog
 
--- Network interface configuration
--- Listen for DNS (UDP/TCP) on resolver IP
-net.listen('${resolver_ip}', 53, { kind = 'dns' })
+network:
+  listen:
+    - interface:
+        - ${resolver_ip}
+        - ${resolver_ipv6}
+      port: 53
+      kind: dns
+    - interface:
+        - ${resolver_ip}
+        - ${resolver_ipv6}
+      port: 853
+      kind: dot
+  tls:
+    cert-file: /etc/knot-resolver/dns.${domain}.crt
+    key-file: /etc/knot-resolver/dns.${domain}.key
 
--- Listen for DNS-over-TLS on resolver IP
-net.listen('${resolver_ip}', 853, { kind = 'tls' })
-
--- TLS certificate configuration
-net.tls("/etc/knot-resolver/dns.${domain}.crt", "/etc/knot-resolver/dns.${domain}.key")
-
--- Disable DNSSEC validation for internal zones (they're not signed)
-trust_anchors.set_insecure({
+# Internal zones aren't DNSSEC-signed
+dnssec:
+  negative-trust-anchors:
 %{ for zone in dns_zones ~}
-    '${zone}.',
+    - ${zone}.
 %{ endfor ~}
-})
 
--- Forward internal zones to authoritative servers over TLS
--- All resolvers can forward to all authoritative servers for redundancy
-policy.add(policy.suffix(policy.TLS_FORWARD({
+# Forward internal zones to authoritative servers over TLS.
+# Every resolver forwards to every auth server for redundancy.
+forward:
+  - subtree:
+%{ for zone in dns_zones ~}
+      - ${zone}.
+%{ endfor ~}
+    servers:
+      - address:
 %{ for auth_server in auth_servers ~}
-    {'${auth_server}@853', hostname='dns.${domain}', ca_file='/etc/knot-resolver/root_ca.crt'},
+          - ${auth_server}
 %{ endfor ~}
-}), {
-%{ for zone in dns_zones ~}
-    todname('${zone}.'),
+        transport: tls
+        hostname: dns.${domain}
+        ca-file: /etc/knot-resolver/root_ca.crt
+    options:
+      dnssec: false
+%{ for fwd in ad_forwards ~}
+  # AD zone -> domain controller (plain DNS; more-specific subtree wins over the
+  # broad internal-zone forward above, so these don't get an unfollowed referral)
+  - subtree:
+      - ${fwd.zone}.
+    servers:
+%{ for s in fwd.servers ~}
+      - ${s}
 %{ endfor ~}
-}))
+    options:
+      dnssec: false
+%{ endfor ~}
+%{ if length(public_forwards) > 0 ~}
+  # Internal names that CNAME to public names -> public resolver, which chases
+  # the CNAME chain (the auth servers above return only the CNAME itself)
+  - subtree:
+%{ for name in public_forwards ~}
+      - ${name}.
+%{ endfor ~}
+    servers:
+      - address:
+%{ for r in public_resolvers ~}
+          - ${r}
+%{ endfor ~}
+        transport: tls
+        hostname: cloudflare-dns.com
+    options:
+      dnssec: false
+%{ endif ~}
 
--- Load useful modules
-modules = {
-    'hints > iterate',  -- Allow loading /etc/hosts or custom root hints
-    'stats',            -- Track internal statistics
-    'predict',          -- Prefetch expiring/frequent records
-}
-
--- Cache size
-cache.size = 100 * MB
+cache:
+  size-max: 100M
+  prefetch:
+    expiring: true

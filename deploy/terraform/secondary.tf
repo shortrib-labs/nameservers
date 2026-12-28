@@ -70,9 +70,10 @@ resource "nutanix_virtual_machine" "secondary" {
       domain     = var.domain
       is_primary = false
 
-      # Network configuration (IPs assigned via DHCP from EdgeRouter)
-      resolver_ip = local.resolver_ip_map[var.secondaries[count.index]]
-      auth_ip     = local.auth_ip_map[var.secondaries[count.index]]
+      # Network configuration (MACs for netplan matching, IPs assigned via DHCP)
+      resolver_mac   = local.resolver_mac_map[var.secondaries[count.index]]
+      auth_mac       = local.auth_mac_map[var.secondaries[count.index]]
+      management_mac = local.management_mac_map[var.secondaries[count.index]]
 
       # TLS certificates
       tls_cert = var.tls_cert
@@ -86,17 +87,23 @@ resource "nutanix_virtual_machine" "secondary" {
       knot_config = templatefile("${local.directories.templates}/secondary.conf.tftpl", {
         domain           = var.domain
         auth_ip          = local.auth_ip_map[var.secondaries[count.index]]
+        auth_ipv6        = local.auth_ipv6_map[var.secondaries[count.index]]
         primary_hostname = "${var.primary}.${var.domain}"
         primary_ip       = local.auth_ip_map[var.primary]
+        primary_ipv6     = local.auth_ipv6_map[var.primary]
         dns_zones        = local.dns_zones
       })
 
       # Knot Resolver configuration - forward to all auth servers
       kresd_config = templatefile("${local.directories.templates}/kresd.conf.tftpl", {
-        resolver_ip  = local.resolver_ip_map[var.secondaries[count.index]]
-        domain       = var.domain
-        dns_zones    = local.dns_zones
-        auth_servers = var.auth_ips
+        resolver_ip      = local.resolver_ip_map[var.secondaries[count.index]]
+        resolver_ipv6    = local.resolver_ipv6_map[var.secondaries[count.index]]
+        domain           = var.domain
+        dns_zones        = local.dns_zones
+        auth_servers     = var.auth_ips
+        ad_forwards      = local.ad_forwards
+        public_forwards  = local.public_forwards
+        public_resolvers = local.public_resolvers
       })
 
       # Tailscale (optional)
@@ -125,12 +132,12 @@ resource "nutanix_virtual_machine" "secondary" {
     ]
   }
 
-  provisioner "remote-exec" {
-    inline = [
-      "sudo systemctl restart knot",
-      "sudo systemctl restart kresd@1",
-    ]
-  }
+  # provisioner "remote-exec" {
+  #   inline = [
+  #     "sudo systemctl restart knot",
+  #     "sudo systemctl restart knot-resolver",
+  #   ]
+  # }
 
   # Ensure primary is created first so we can get its IP
   depends_on = [nutanix_virtual_machine.primary]

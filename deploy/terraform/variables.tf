@@ -51,6 +51,11 @@ variable "management_ips" {
   description = "Specific IPs for management/SSH access (one per server)"
 }
 
+variable "ipv6_prefix" {
+  type        = string
+  description = "IPv6 /64 prefix for the infra subnet (e.g., 2600:4040:5c41:94b5)"
+}
+
 variable "ssh_user" {
   type        = string
   description = "SSH user for provisioner access"
@@ -193,6 +198,23 @@ locals {
   management_mac_map = { for server in local.all_servers : server =>
     format("52:54:00:12:01:%02x",
       tonumber(split(".", local.resolver_ip_map[server])[3])
+    )
+  }
+
+  # Derive IPv6 addresses from MACs using EUI-64
+  # MAC 52:54:00:XX:YY:ZZ -> EUI-64 5054:ff:feXX:YYZZ (bit 7 flipped: 52->50)
+  resolver_ipv6_map = { for server in local.all_servers : server =>
+    format("%s:5054:ff:fe%02x:%x",
+      var.ipv6_prefix,
+      tonumber(split(".", local.resolver_ip_map[server])[1]),
+      tonumber(split(".", local.resolver_ip_map[server])[2]) * 256 + tonumber(split(".", local.resolver_ip_map[server])[3])
+    )
+  }
+  auth_ipv6_map = { for server in local.all_servers : server =>
+    format("%s:5054:ff:fe%02x:%x",
+      var.ipv6_prefix,
+      tonumber(split(".", local.auth_ip_map[server])[1]),
+      tonumber(split(".", local.auth_ip_map[server])[2]) * 256 + tonumber(split(".", local.auth_ip_map[server])[3])
     )
   }
 
