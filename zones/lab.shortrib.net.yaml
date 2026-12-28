@@ -242,7 +242,7 @@ marmot:
 
 # OpenBao on capybara holding the Transit key opossum's OpenBao auto-unseals
 # with, served by capybara's traefik (MetalLB address on the workload network)
-unsealer:
+spile:
   - type: A
     ttl: 60
     value: 10.23.0.2
