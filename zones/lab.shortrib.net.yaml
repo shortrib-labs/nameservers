@@ -261,6 +261,13 @@ capybara:
   #   ttl: 60
   #   value: 2600:4040:5c41:94b4:5054:ff:fe18:10a
 
+# capybara's ServiceAccount token issuer, served by its traefik (MetalLB
+# address on the workload network) for zot's workload-identity verification
+oidc.capybara:
+  - type: A
+    ttl: 60
+    value: 10.23.0.2
+
 opossum:
   - type: A
     ttl: 60
@@ -345,6 +352,13 @@ gerbil:
   # - type: AAAA
   #   ttl: 60
   #   value: 2600:4040:5c41:94b4:5054:ff:fe18:b0a
+
+# gerbil's ServiceAccount token issuer, served by its traefik (MetalLB
+# address on the agents subnet) for zot's workload-identity verification
+oidc.gerbil:
+  - type: A
+    ttl: 60
+    value: 10.104.11.0
 
 
 # OpenBao on capybara holding the Transit key opossum's OpenBao auto-unseals

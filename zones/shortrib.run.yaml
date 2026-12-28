@@ -40,17 +40,11 @@ shortrib-labs-e1:
   - type: A
     ttl: 60
     value: 10.105.0.50
-  - type: AAAA
-    ttl: 60
-    value: 2600:4040:5c41:94b5:da3a:ddff:fe88:6c53
 
 shortrib-labs-r5:
   - type: A
     ttl: 60
     value: 10.105.0.51
-  - type: AAAA
-    ttl: 60
-    value: 2600:4040:5c41:94b5::51
 
 acme:
   - type: CNAME
