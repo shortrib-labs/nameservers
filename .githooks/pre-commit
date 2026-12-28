@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 #
 # Pre-commit hook to verify secrets/params.yaml is SOPS-encrypted
 #
