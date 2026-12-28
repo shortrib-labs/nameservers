@@ -20,6 +20,7 @@ secondaries = $(shell yq --output-format json .nameservers.secondaries $(params_
 resolver_ips = $(shell yq --output-format json .nameservers.resolver_ips $(params_yaml))
 auth_ips = $(shell yq --output-format json .nameservers.auth_ips $(params_yaml))
 management_ips = $(shell yq --output-format json .nameservers.management_ips $(params_yaml))
+ipv6_prefix = "$(shell yq e .nameservers.ipv6_prefix $(params_yaml))"
 
 cpus = $(shell yq e .node.cpus $(params_yaml))
 memory = $(shell yq e .node.memory $(params_yaml))
@@ -83,9 +84,16 @@ encrypt:
 decrypt:
 	@sops --decrypt --in-place $(params_yaml)
 
+.PHONY: output
+output:
+	@(cd ${DEPLOY_DIR}/terraform && terraform output)
+
 .PHONY: show-tsig
 show-tsig:
 	@(cd ${DEPLOY_DIR}/terraform && terraform output -raw tsig_secret)
+
+.PHONY: dns
+dns: servers force\:sync
 
 sync: zones/*.yaml zones
 	octodns-sync --config-file octodns.yaml --doit

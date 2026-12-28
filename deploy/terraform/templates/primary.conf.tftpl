@@ -11,20 +11,21 @@ server:
   cert-file: /etc/knot/dns.${domain}.crt
   ca-file: /etc/knot/root_ca.crt
 
-  # Listen for unencrypted DNS (UDP/TCP) on auth IP and localhost
-  listen: [ ${auth_ip}@53, 127.0.0.1@53 ]
+  # Listen for unencrypted DNS (UDP/TCP) on auth IP and localhost (IPv4 and IPv6)
+  listen: [ ${auth_ip}@53, ${auth_ipv6}@53, 127.0.0.1@53, ::1@53 ]
 
-  # Listen for DNS-over-TLS on auth IP
-  listen-tls: [ ${auth_ip}@853 ]
+  # Listen for DNS-over-TLS on auth IP (IPv4 and IPv6)
+  listen-tls: [ ${auth_ip}@853, ${auth_ipv6}@853 ]
 
-  # Listen for DNS-over-QUIC on auth IP
-  listen-quic: [ ${auth_ip}@853 ]
+  # Listen for DNS-over-QUIC on auth IP (IPv4 and IPv6)
+  listen-quic: [ ${auth_ip}@853, ${auth_ipv6}@853 ]
 
 # Remote secondary servers for zone notification
 remote:
 %{ for idx, secondary in secondaries ~}
   - id: ${secondary}
-    address: ${secondary_ips[idx]}@853
+    address: "${secondary_ipv6s[idx]}@853"
+    via: "${auth_ipv6}"
     quic: on
 %{ endfor ~}
 
@@ -47,8 +48,8 @@ acl:
   # Allow zone transfers to secondary servers
   - id: secondary_xfr
     action: transfer
-%{ if length(secondary_ips) > 0 ~}
-    address: [ ${join(", ", secondary_ips)} ]
+%{ if length(secondary_ipv6s) > 0 ~}
+    address: [ ${join(", ", [for s in secondary_ipv6s : format("\"%s\"", s)])} ]
 %{ endif ~}
 
 log:

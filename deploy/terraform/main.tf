@@ -57,4 +57,23 @@ locals {
     "shortrib.sh",
     "shortrib.life"
   ]
+
+  # AD zones conditional-forwarded straight to their domain controllers (plain
+  # DNS — Samba does not do DoT). These live inside forwarded zones (e.g.
+  # id.shortrib.io is under shortrib.io), and a forwarding resolver won't chase a
+  # sub-delegation's referral — so we forward the AD zone directly to the DC.
+  ad_forwards = [
+    {
+      zone    = "id.shortrib.io"
+      servers = ["10.105.0.250", "2600:4040:5c41:94b5::250"] # ledger (Samba AD DC)
+    }
+  ]
+
+  # Names inside internal zones that CNAME out to public names. The auth servers
+  # only return the CNAME and a forwarding resolver won't chase it, so send these
+  # names to a public recursive resolver (DoT) that returns the whole chain.
+  public_forwards = [
+    "login.shortrib.io", # Okta custom domain
+  ]
+  public_resolvers = ["1.1.1.1", "1.0.0.1", "2606:4700:4700::1111", "2606:4700:4700::1001"]
 }

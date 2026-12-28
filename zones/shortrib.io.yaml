@@ -8,3 +8,43 @@
       - cooper.shortrib.run.
       - maltman.shortrib.run.
       - stillman.shortrib.run.
+login:
+  - type: CNAME
+    ttl: 60
+    value: integrator-3646269.customdomains.okta.com.
+
+updates:
+  - type: CNAME
+    ttl: 60
+    value: replicated.app.
+
+images:
+  - type: CNAME
+    ttl: 60
+    value: proxy.replicated.com.
+
+try:
+  - type: CNAME
+    ttl: 60
+    value: get.replicated.com.
+
+get:
+  - type: CNAME
+    ttl: 60
+    value: get.replicated.com.
+
+# AD domain delegated to the Samba AD DC (ledger). Samba's internal DNS is
+# authoritative for id.shortrib.io and self-manages the AD SRV/_msdcs records.
+# Glue A/AAAA below resolves the in-zone nameserver (ledger.id.shortrib.io).
+id:
+  - type: NS
+    ttl: 3600
+    value: ledger.id.shortrib.io.
+
+ledger.id:
+  - type: A
+    ttl: 60
+    value: 10.105.0.250
+  - type: AAAA
+    ttl: 60
+    value: "2600:4040:5c41:94b5::250"

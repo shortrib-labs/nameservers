@@ -69,9 +69,10 @@ resource "nutanix_virtual_machine" "primary" {
       domain     = var.domain
       is_primary = true
 
-      # Network configuration (IPs assigned via DHCP from EdgeRouter)
-      resolver_ip = local.resolver_ip_map[var.primary]
-      auth_ip     = local.auth_ip_map[var.primary]
+      # Network configuration (MACs for netplan matching, IPs assigned via DHCP)
+      resolver_mac   = local.resolver_mac_map[var.primary]
+      auth_mac       = local.auth_mac_map[var.primary]
+      management_mac = local.management_mac_map[var.primary]
 
       # TLS certificates
       tls_cert = var.tls_cert
@@ -83,21 +84,27 @@ resource "nutanix_virtual_machine" "primary" {
 
       # Knot DNS (authoritative) configuration
       knot_config = templatefile("${local.directories.templates}/primary.conf.tftpl", {
-        domain           = var.domain
-        auth_ip          = local.auth_ip_map[var.primary]
-        secondaries      = var.secondaries
-        secondary_ips    = [for s in var.secondaries : local.auth_ip_map[s]]
-        tsig_secret      = local.tsig_secret
-        octodns_clients  = var.octodns_allowed_ranges
-        dns_zones        = local.dns_zones
+        domain          = var.domain
+        auth_ip         = local.auth_ip_map[var.primary]
+        auth_ipv6       = local.auth_ipv6_map[var.primary]
+        secondaries     = var.secondaries
+        secondary_ips   = [for s in var.secondaries : local.auth_ip_map[s]]
+        secondary_ipv6s = [for s in var.secondaries : local.auth_ipv6_map[s]]
+        tsig_secret     = local.tsig_secret
+        octodns_clients = var.octodns_allowed_ranges
+        dns_zones       = local.dns_zones
       })
 
       # Knot Resolver configuration - forward to all auth servers
       kresd_config = templatefile("${local.directories.templates}/kresd.conf.tftpl", {
-        resolver_ip  = local.resolver_ip_map[var.primary]
-        domain       = var.domain
-        dns_zones    = local.dns_zones
-        auth_servers = var.auth_ips
+        resolver_ip      = local.resolver_ip_map[var.primary]
+        resolver_ipv6    = local.resolver_ipv6_map[var.primary]
+        domain           = var.domain
+        dns_zones        = local.dns_zones
+        auth_servers     = var.auth_ips
+        ad_forwards      = local.ad_forwards
+        public_forwards  = local.public_forwards
+        public_resolvers = local.public_resolvers
       })
 
       # Tailscale (optional)
@@ -126,11 +133,11 @@ resource "nutanix_virtual_machine" "primary" {
     ]
   }
 
-  provisioner "remote-exec" {
-    inline = [
-      "sudo systemctl restart knot",
-      "sudo systemctl restart kresd@1",
-    ]
-  }
+  # provisioner "remote-exec" {
+  #   inline = [
+  #     "sudo systemctl restart knot",
+  #     "sudo systemctl restart knot-resolver",
+  #   ]
+  # }
 }
 

@@ -24,7 +24,7 @@ packages:
 - jq
 - knot
 - knot-dnsutils
-- knot-resolver
+- knot-resolver6
 
 groups:
 - ssher
@@ -160,19 +160,30 @@ write_files:
   owner: root:root
 
 # Netplan configuration for all interfaces
-# IPs are assigned via DHCP reservations on EdgeRouter based on MAC addresses
+# Match by MAC address to ensure correct IP assignment regardless of interface naming
 - path: /etc/netplan/60-dns-interfaces.yaml
+  permissions: '0644'
   content: |
     network:
       ethernets:
         # NIC 1 - Resolver service
-        ens3:
+        resolver:
+          match:
+            macaddress: "${resolver_mac}"
           dhcp4: true
+          dhcp4-overrides:
+            use-routes: false
         # NIC 2 - Authoritative service
-        ens4:
+        auth:
+          match:
+            macaddress: "${auth_mac}"
           dhcp4: true
-        # NIC 3 - Management
-        ens5:
+          dhcp4-overrides:
+            use-routes: false
+        # NIC 3 - Management (default route)
+        management:
+          match:
+            macaddress: "${management_mac}"
           dhcp4: true
       version: 2
   permissions: '0644'
@@ -186,8 +197,8 @@ write_files:
   permissions: '0640'
   owner: knot:knot
 
-# Knot Resolver configuration
-- path: /etc/knot-resolver/kresd.conf
+# Knot Resolver configuration (6.x)
+- path: /etc/knot-resolver/config.yaml
   defer: true
   content: |
     ${indent(4, trimspace(kresd_config))}
@@ -268,14 +279,15 @@ runcmd:
   ZONE
 %{ endfor ~}
 - chown -R knot:knot /var/lib/knot
+- chown -R knot-tls:knot-tls /var/lib/knot-tls
 
 # Restart Knot DNS to pick up deferred config (service auto-started during package install)
 - systemctl enable knot
 - systemctl restart knot
 
 # Restart Knot Resolver to pick up deferred config
-- systemctl enable kresd@1
-- systemctl restart kresd@1
+- systemctl enable knot-resolver
+- systemctl restart knot-resolver
 
 %{ if tailscale_auth_key != "" ~}
 # Install and configure Tailscale

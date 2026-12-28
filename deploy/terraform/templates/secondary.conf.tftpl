@@ -12,18 +12,19 @@ server:
   ca-file: /etc/knot/root_ca.crt
 
   # Listen for unencrypted DNS only on localhost (for local resolver)
-  listen: [ 127.0.0.1@53 ]
+  listen: [ 127.0.0.1@53, ::1@53 ]
 
-  # Listen for DNS-over-TLS on auth IP
-  listen-tls: [ ${auth_ip}@853 ]
+  # Listen for DNS-over-TLS on auth IP (IPv4 and IPv6)
+  listen-tls: [ ${auth_ip}@853, ${auth_ipv6}@853 ]
 
-  # Listen for DNS-over-QUIC on auth IP
-  listen-quic: [ ${auth_ip}@853 ]
+  # Listen for DNS-over-QUIC on auth IP (IPv4 and IPv6)
+  listen-quic: [ ${auth_ip}@853, ${auth_ipv6}@853 ]
 
 # Primary server configuration
 remote:
   - id: primary
-    address: ${primary_ip}@853
+    address: "${primary_ipv6}@853"
+    via: "${auth_ipv6}"
     cert-hostname: ${primary_hostname}
     quic: on
 
@@ -31,7 +32,7 @@ remote:
 acl:
   # Accept NOTIFY from primary server
   - id: primary_notify
-    address: ${primary_ip}
+    address: "${primary_ipv6}"
     action: notify
 
 log:
